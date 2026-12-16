@@ -1,0 +1,37 @@
+.venv/
+__pycache__/
+.pytest_cache/
+data/
+models/
+results/
+
+# Virtual environments
+.venv/
+.venv312/
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Downloaded datasets
+data/
+
+# Generated models
+models/
+
+# Temporary files
+*.part
+*.tmp
+.ipynb_checkpoints/
+
+# Credentials
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+main.executed.ipynb
