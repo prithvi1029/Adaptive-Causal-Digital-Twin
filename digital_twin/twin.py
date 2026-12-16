@@ -26,5 +26,8 @@ class DigitalTwin:
     def status(self):
         p=self.models['Adaptive HMM'].belief; severity=float(p@[0,.5,1]); states=['Low','Medium','High']
         return dict(equipment_id=self.equipment.equipment_id,source=self.equipment.source,rms=self.latest_rms,state=states[np.argmax(p)],probabilities=p.tolist(),severity=severity,uncertainty=float(-np.sum(p*np.log(np.maximum(p,1e-300)))),alert='Critical' if severity>=.8 else 'Warning' if severity>=.5 else 'Normal',observations=self.count,expected_state_duration=self.models['HSMM'].remaining_duration)
+    def __str__(self):
+        s=self.status(); rms='n/a' if s['rms'] is None else f"{s['rms']:.4f}"
+        return f"{s['equipment_id']} | {s['source']} | {s['state']} | {s['alert']} | severity: {s['severity']:.2f} | RMS: {rms} | observations: {s['observations']}"
     def forecast(self,horizon=30): return {name:model.forecast(horizon).tolist() for name,model in self.models.items()}
     def clone(self): return deepcopy(self)

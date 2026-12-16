@@ -17,7 +17,7 @@ def demo():
     joblib.dump(twin,MODELS/'digital_twin.pkl'); pd.DataFrame(twin.history).to_csv(RESULTS/'monitoring.csv',index=False)
 
 def train(skip_download=False,epochs=10):
-    from digital_twin.data import download_datasets,load_vibration
+    from digital_twin.data import download_datasets,load_table,load_vibration
     from digital_twin.signals import extract_features
     from digital_twin.diagnosis import train_ar,train_classifiers
     from digital_twin.prognosis import train_rul
@@ -25,10 +25,10 @@ def train(skip_download=False,epochs=10):
     from digital_twin.optimization import MaintenanceOptimizer
     if not skip_download: download_datasets()
     extract_features(load_vibration(DATA/'cwru/105.mat')).to_csv(RESULTS/'cwru_features.csv',index=False)
-    ims=pd.read_csv(DATA/'ims/test1_features.csv'); col=next(c for c in ims if 'rms' in c.lower()); health=pd.to_numeric(ims[col],errors='coerce').replace([np.inf,-np.inf],np.nan).ffill().dropna().to_numpy(); train_ar(health)
+    ims=load_table('ims/test1_features.csv',['rms']); col=next(c for c in ims if 'rms' in c.lower()); health=pd.to_numeric(ims[col],errors='coerce').replace([np.inf,-np.inf],np.nan).ffill().dropna().to_numpy(); train_ar(health)
     scaler,fixed,adaptive,hsmm,n,gmm,hmm=fit_health(health); twin=DigitalTwin(Equipment(),scaler,fixed,adaptive,hsmm); joblib.dump(twin,MODELS/'initial_twin.pkl'); pd.DataFrame({'rms':health[n:]}).to_csv(RESULTS/'replay.csv',index=False)
     for obs in SensorStream(health[n:]): twin.update(obs)
-    joblib.dump(twin,MODELS/'digital_twin.pkl'); joblib.dump(gmm,MODELS/'gmm.pkl'); joblib.dump(hmm,MODELS/'hmm.pkl'); history=pd.DataFrame(twin.history); history.to_csv(RESULTS/'monitoring.csv',index=False); history.filter(like='log score').mean().rename('mean_log_score').to_csv(RESULTS/'stochastic_comparison.csv'); train_classifiers(pd.read_csv(DATA/'ai4i/ai4i.csv')); train_rul(pd.read_csv(DATA/'femto/femto_features.csv'),epochs); causal_experiment(); df,best=MaintenanceOptimizer(twin.models['Adaptive HMM'].belief.copy()).optimize(); df.to_csv(RESULTS/'pareto.csv',index=False); pd.DataFrame([best]).to_csv(RESULTS/'recommendation.csv',index=False)
+    joblib.dump(twin,MODELS/'digital_twin.pkl'); joblib.dump(gmm,MODELS/'gmm.pkl'); joblib.dump(hmm,MODELS/'hmm.pkl'); history=pd.DataFrame(twin.history); history.to_csv(RESULTS/'monitoring.csv',index=False); history.filter(like='log score').mean().rename('mean_log_score').to_csv(RESULTS/'stochastic_comparison.csv'); train_classifiers(load_table('ai4i/ai4i.csv',['Machine failure'])); train_rul(load_table('femto/femto_features.csv',['group','axis','bearing','snapshot']),epochs); causal_experiment(); df,best=MaintenanceOptimizer(twin.models['Adaptive HMM'].belief.copy()).optimize(); df.to_csv(RESULTS/'pareto.csv',index=False); pd.DataFrame([best]).to_csv(RESULTS/'recommendation.csv',index=False)
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(); p.add_argument('--demo',action='store_true'); p.add_argument('--skip-download',action='store_true'); p.add_argument('--epochs',type=int,default=10); args=p.parse_args(); demo() if args.demo else train(args.skip_download,args.epochs)
