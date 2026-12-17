@@ -44,7 +44,7 @@ def causal_experiment(n=10000):
     from dowhy import CausalModel
 
     # ==========================================================
-    # SYNTHETIC EQUIPMENT DATA GENERATION
+    ##### SYNTHETIC EQUIPMENT DATA GENERATION
     # ==========================================================
 
     # Use a fixed random seed for reproducible simulation.
@@ -53,37 +53,41 @@ def causal_experiment(n=10000):
     load = rng.random(n)
     lub = rng.random(n)
 
-    # Generate independent noise for the structural equations.
+    #### Generate independent noise for the structural equations.
     tn = rng.normal(0, .05, n)
     dn = rng.normal(0, .08, n)
     noise = rng.normal(0, .06, n)
 
-    # Model temperature as a function of load and lubrication.
+    #### Model temperature as a function of load and lubrication.
     temp = .3 + .6 * load - .3 * lub + tn
 
-    # Keep the degradation indicator between zero and one.
+    #### Keep the degradation indicator between zero and one.
+    
+    
     deg = np.clip(
         .15 + .35 * load + .4 * temp - .2 * lub + dn,
         0,
         1
     )
 
-    # Generate noisy vibration measurements.
+    ##### Generate noisy vibration measurements.
     vibration = deg + rng.normal(0, .05, n)
 
-    # Maintenance assignment depends on the operating load and
-    # existing degradation, introducing confounding.
+    #### Maintenance assignment depends on the operating load and
+    #### existing degradation, introducing confounding.
+    
     maint = rng.binomial(
         1,
         expit(-2 + 3 * deg + 1.2 * load)
     )
 
     # ==========================================================
-    # EQUIPMENT DEGRADATION TRANSITION
+    ##### EQUIPMENT DEGRADATION TRANSITION
     # ==========================================================
 
     def next_deg(m):
         """
+        
         Calculate subsequent equipment degradation.
 
         Args:
@@ -102,20 +106,21 @@ def causal_experiment(n=10000):
             1
         )
 
-    # Calculate observed degradation after maintenance assignment.
+    #### Calculate observed degradation after maintenance assignment.
     nxt = next_deg(maint)
 
-    # Convert degradation into simulated failure probabilities.
+    ##### Convert degradation into simulated failure probabilities.
     risk = expit(-5 + 8 * nxt)
 
-    # Generate binary failure outcomes.
+    ##### Generate binary failure outcomes.
     failure = rng.binomial(1, risk)
 
     # ==========================================================
-    # CAUSAL DATASET
+    ##### CAUSAL DATASET
     # ==========================================================
 
-    # Combine simulated variables into a tabular dataset.
+    #### Combine simulated variables into a tabular dataset.
+    
     data = pd.DataFrame(
         dict(
             Load=load,
@@ -131,10 +136,11 @@ def causal_experiment(n=10000):
     )
 
     # ==========================================================
-    # DIRECTED ACYCLIC CAUSAL GRAPH
+    ##### DIRECTED ACYCLIC CAUSAL GRAPH
     # ==========================================================
 
-    # Define the assumed causal relationships between variables.
+    #### Define the assumed causal relationships between variables.
+    
     dag = nx.DiGraph([
         ('Load', 'Temperature'),
         ('Lubrication', 'Temperature'),
@@ -151,21 +157,21 @@ def causal_experiment(n=10000):
         ('Next_Degradation', 'RUL')
     ])
 
-    # Save the causal graph for subsequent analysis.
+    ###### Save the causal graph for subsequent analysis.
     nx.write_graphml(
         dag,
         MODELS / 'causal_graph.graphml'
     )
 
     # ==========================================================
-    # SIMULATED CAUSAL TREATMENT EFFECTS
+    ##### SIMULATED CAUSAL TREATMENT EFFECTS
     # ==========================================================
 
-    # Evaluate the same simulated units under both treatments.
+    ##### Evaluate the same simulated units under both treatments.
     a = next_deg(0)
     b = next_deg(1)
 
-    # Compute the known treatment effects under the simulation.
+    ##### Compute the known treatment effects under the simulation.
     true = [
         np.mean(b - a),
         np.mean(
@@ -177,10 +183,10 @@ def causal_experiment(n=10000):
     rows = []
 
     # ==========================================================
-    # CAUSAL EFFECT ESTIMATION USING DOWHY
+   #### # CAUSAL EFFECT ESTIMATION USING DOWHY
     # ==========================================================
 
-    # Estimate maintenance effects on the three selected outcomes.
+   ### # Estimate maintenance effects on the three selected outcomes.
     for outcome, truth in zip(
         ['Next_Degradation', 'Failure', 'RUL'],
         true
@@ -193,17 +199,17 @@ def causal_experiment(n=10000):
             graph=dag
         )
 
-        # Identify the causal effect using the assumed graph.
+      ####  # Identify the causal effect using the assumed graph.
         estimand = model.identify_effect()
 
-        # Estimate the average treatment effect.
+       #### # Estimate the average treatment effect.
         effect = model.estimate_effect(
             estimand,
             method_name='backdoor.linear_regression',
             target_units='ate'
         )
 
-        # Compare the estimated effect with the simulated effect.
+        #### Compare the estimated effect with the simulated effect.
         rows.append(
             dict(
                 outcome=outcome,
@@ -213,12 +219,12 @@ def causal_experiment(n=10000):
         )
 
         # ======================================================
-        # CAUSAL REFUTATION TESTS
+        #### CAUSAL REFUTATION TESTS
         # ======================================================
 
         if outcome == 'Next_Degradation':
 
-            # Assess sensitivity using the selected refutation methods.
+           #### # Assess sensitivity using the selected refutation methods.
             for method in [
                 'random_common_cause',
                 'placebo_treatment_refuter'
@@ -230,12 +236,12 @@ def causal_experiment(n=10000):
                     method_name=method,
                     num_simulations=10
                 )
-
-                # Save the refutation output as a text file.
+#
+ ###               # Save the refutation output as a text file.
                 (RESULTS / f'{method}.txt').write_text(str(ref))
 
     # ==========================================================
-    # CAUSAL INTERVENTION ANALYSIS
+    #### CAUSAL INTERVENTION ANALYSIS
     # ==========================================================
 
     def intervene(l, u, cooling=0):
@@ -266,7 +272,7 @@ def causal_experiment(n=10000):
             1
         )
 
-    # Compare three operating-condition interventions.
+    ##### Compare three operating-condition interventions.
     ranking = pd.DataFrame([
         dict(
             intervention=k,
@@ -292,14 +298,14 @@ def causal_experiment(n=10000):
     )
 
     # ==========================================================
-    # COUNTERFACTUAL MAINTENANCE ANALYSIS
+    ##### COUNTERFACTUAL MAINTENANCE ANALYSIS
     # ==========================================================
 
-    # Select the simulated unit with maximum degradation
-    # under the no-maintenance scenario.
+    #### Select the simulated unit with maximum degradation
+   #### # under the no-maintenance scenario.
     i = np.argmax(a)
 
-    # Compare the same equipment unit with and without maintenance.
+    ##### Compare the same equipment unit with and without maintenance.
     counter = pd.DataFrame([
         dict(
             scenario=k,
@@ -314,10 +320,10 @@ def causal_experiment(n=10000):
     ])
 
     # ==========================================================
-    # SAVE EXPERIMENTAL RESULTS
+    #### SAVE EXPERIMENTAL RESULTS
     # ==========================================================
 
-    # Export datasets and analysis results for the dashboard.
+    ####### Export datasets and analysis results for the dashboard.
     for name, df in [
         ('synthetic_causal_data', data),
         ('causal_effect_results', pd.DataFrame(rows)),
