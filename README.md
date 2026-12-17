@@ -5,6 +5,7 @@
 **Course:** Engineering Programming: Python (AAI/CPE/EE 551)  
 **Institution:** Stevens Institute of Technology  
 **Semester:** Fall 2026  
+**Team:** [Abhishek Prithvi Teja Angadala](https://github.com/prithvi1029), [Viraj Bhingradiya](https://github.com/virajbhingradiya)  
 
 
 ---
@@ -1076,8 +1077,8 @@ represent an awarded grade.
 
 | Name | GitHub | Stevens Email ||
 |---|---|---|---|
-| Abhishek Prithvi Teja Angadala | prithvi1029 | [Enter verified email] |  |
-| Viraj Bhingradiya | virajbhingradiya | [Enter verified email] |  |
+| Abhishek Prithvi Teja Angadala | prithvi1029 | aangadal@stevens.edu |  |
+| Viraj Bhingradiya | virajbhingradiya | vbhingra@stevens.edu |  |
 
 Confirm the required personal information with both team members
 and the instructor before publishing it in the public repository.
@@ -1089,7 +1090,11 @@ and the instructor before publishing it in the public repository.
 - Repository setup.
 - Integration of the initial implementation.
 - Local application execution and testing.
-- [Complete with verified individual contributions and commit references.]
+- Initial project commit with the package, pipeline, notebook and core tests (`0f58d07`).
+- Documentation and readability updates in `digital_twin/`, `main.py` and `pipeline.py` (`6a172a1`, `6f1811a`, `33e3fcd`).
+- Documentation and readability updates to the core and edge-case tests (`7ee2e7a`).
+- README structure and content (`6a172a1`, `6710e72`).
+- Merging pull requests #1 and #2.
 
 **Viraj Bhingradiya**
 
