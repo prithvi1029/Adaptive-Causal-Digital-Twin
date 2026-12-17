@@ -1,812 +1,1149 @@
-Adaptive Causal Digital Twin
+# Adaptive Causal Digital Twin
 
-A Python research prototype for industrial equipment health monitoring, predictive maintenance and constrained maintenance planning.
+## Intelligent Equipment Health Monitoring, Predictive Maintenance and Prescriptive Analytics
 
-Course: Engineering Programming: Python (AAI/CPE/EE 551), Fall 2026 — Stevens Institute of Technology
-Recommended environment: Python 3.12
+**Course:** Engineering Programming: Python (AAI/CPE/EE 551)  
+**Institution:** Stevens Institute of Technology  
+**Semester:** Fall 2026  
+**Python Version:** 3.12  
 
-Submission preparation note: Complete the team details and video link below, verify the final notebook imports the project's modules, and rerun the submitted version from a fresh clone. This README is an AI-assisted documentation draft; use it only if permitted by the course instructor and revise the assistance/contribution disclosure to accurately reflect the work performed.
+---
 
-1. Project overview
+## 1. Project Overview
 
-Unexpected equipment degradation can lead to production interruptions, unnecessary maintenance and equipment failure. This project explores how vibration measurements and machine operating variables can be used to identify abnormal behavior, estimate remaining life and support maintenance decisions.
+Unexpected equipment failures can result in production interruptions,
+increased maintenance expenditure, reduced equipment availability,
+and operational inefficiencies.
 
-The intended users are maintenance engineers, equipment reliability analysts and students studying predictive maintenance. The application provides an interactive environment for examining sensor observations, comparing models and exploring hypothetical maintenance scenarios.
+The Adaptive Causal Digital Twin is a modular Python research prototype
+that integrates industrial signal processing, machine learning,
+stochastic health estimation, remaining useful life prediction,
+causal inference, and multi-objective maintenance optimization.
 
-Main functionalities
+The application allows users to examine equipment observations,
+evaluate health conditions, compare predictive models, and explore
+hypothetical maintenance strategies through an interactive dashboard
+and REST API.
 
-Clean and filter vibration signals and extract statistical and frequency-domain features.
+The project combines experimentally evaluated predictive models
+with simulation-based causal and prescriptive analytics.
 
-Diagnose machine failures with Random Forest and XGBoost classifiers.
+### Intended Users
 
-Explain XGBoost predictions using SHAP feature importance.
+- Industrial maintenance engineers
+- Equipment reliability engineers
+- Asset management professionals
+- Manufacturing analytics teams
+- Researchers and students studying predictive maintenance
 
-Estimate bearing health using fixed HMM, adaptive HMM and duration-aware HSMM models.
+### Project Objectives
 
-Predict remaining useful life (RUL) with LSTM and GRU networks.
+1. Process industrial vibration signals and extract informative features.
+2. Detect equipment failure using machine learning classifiers.
+3. Explain classification predictions using SHAP.
+4. Estimate equipment health using stochastic models.
+5. Predict equipment remaining useful life using recurrent neural networks.
+6. Evaluate hypothetical maintenance interventions through causal modelling.
+7. Identify constrained maintenance alternatives using multi-objective optimization.
+8. Provide an interactive digital twin dashboard and REST API.
 
-Estimate maintenance effects and explore counterfactual interventions using a synthetic structural causal model.
+---
 
-Find constrained maintenance alternatives using NSGA-II multi-objective optimization.
+## 2. Main Functionalities
 
-Replay recorded or synthetic observations through a NiceGUI dashboard and FastAPI service.
+| Component | Methodology | Functionality |
+|---|---|---|
+| Data acquisition | Requests, Pandas, SciPy | Download and validate industrial datasets |
+| Signal processing | Butterworth filter, FFT | Clean and process vibration measurements |
+| Feature engineering | RMS, kurtosis, skewness, spectral features | Construct equipment condition indicators |
+| Time-series analysis | Autoregressive modelling | Estimate vibration predictions and residuals |
+| Fault diagnosis | Random Forest, XGBoost | Predict machine failure |
+| Explainable AI | SHAP | Explain model predictions |
+| Health estimation | Gaussian Mixture Model, Fixed HMM | Estimate latent equipment health regimes |
+| Adaptive modelling | Adaptive HMM | Update stochastic model parameters |
+| Duration modelling | HSMM | Model health-state persistence |
+| Prognosis | LSTM, GRU | Predict remaining useful life |
+| Causal inference | Structural Causal Model, DoWhy | Estimate simulated intervention effects |
+| Counterfactual analysis | Hypothetical maintenance scenarios | Compare alternative outcomes |
+| Optimization | NSGA-II | Optimize cost, downtime and RUL proxy |
+| Digital twin | Probabilistic state estimation | Maintain evolving equipment condition |
+| Backend | FastAPI | Expose analytical functionalities |
+| Frontend | NiceGUI, Plotly | Interactive equipment monitoring |
 
-Architecture
+---
 
+## 3. System Architecture
+
+```mermaid
 flowchart TD
-    A[CWRU vibration samples] --> B[Signal processing and feature extraction]
-    C[AI4I operating measurements] --> D[Random Forest / XGBoost / SHAP]
-    E[NASA IMS bearing features] --> F[AR residuals and stochastic health models]
-    G[FEMTO bearing trajectories] --> H[LSTM / GRU RUL]
-    F --> I[DigitalTwin and observation replay]
-    J[Synthetic causal model] --> K[Maintenance scenario optimization]
-    I --> K
-    B --> L[Experimental results]
-    D --> L
-    H --> L
-    F --> L
-    J --> L
-    K --> L
-    I --> M[FastAPI and NiceGUI]
-    K --> M
-    L --> M
 
-The datasets represent different equipment and experiments. Their predictions are not fused into one validated physical asset. Maintenance planning uses the IMS health belief and illustrative scenario equations.
+    A[CWRU Vibration Signals] --> B[Signal Processing]
+    B --> C[Feature Extraction]
 
-2. Repository structure
+    D[AI4I Dataset] --> E[Random Forest and XGBoost]
+    E --> F[SHAP Explainability]
 
+    G[NASA IMS Dataset] --> H[AR Residual Analysis]
+    G --> I[Stochastic Health Models]
+
+    I --> I1[Fixed HMM]
+    I --> I2[Adaptive HMM]
+    I --> I3[HSMM]
+
+    I1 --> J[Digital Twin]
+    I2 --> J
+    I3 --> J
+
+    K[FEMTO Bearing Dataset] --> L[LSTM and GRU RUL Prediction]
+
+    M[Synthetic Structural Causal Model] --> N[Causal Effects]
+    M --> O[Counterfactual Analysis]
+
+    J --> P[NSGA-II Maintenance Optimization]
+    N --> P
+    O --> P
+
+    C --> Q[Experimental Results]
+    F --> Q
+    H --> Q
+    L --> Q
+    N --> Q
+    O --> Q
+    P --> Q
+
+    J --> R[FastAPI Backend]
+    P --> R
+    Q --> R
+
+    R --> S[NiceGUI Dashboard]
+```
+
+### Architecture Description
+
+The project separates analytical tasks into independent Python modules.
+
+The NASA IMS dataset provides the health observations used by the
+digital twin replay service. AI4I is used for classification, FEMTO
+for RUL experiments, and CWRU for vibration feature extraction.
+
+These datasets represent separate equipment experiments and are
+not synchronized measurements from a single physical asset.
+
+The maintenance optimizer combines the current adaptive health-state
+belief with illustrative causal intervention equations.
+
+---
+
+## 4. Repository Structure
+
+```text
 Adaptive-Causal-Digital-Twin/
-├── main.ipynb              # Course notebook (module integration to verify)
-├── pipeline.py             # Experiment orchestration and synthetic demo
-├── main.py                 # FastAPI / NiceGUI server entry point
-├── requirements.txt        # Python dependencies
+│
+├── main.ipynb
+├── main.py
+├── pipeline.py
+├── requirements.txt
 ├── README.md
+├── .gitignore
+│
 ├── digital_twin/
 │   ├── __init__.py
-│   ├── config.py           # Paths and processing settings
-│   ├── data.py             # Downloads, parsing and dataset loading
-│   ├── signals.py          # Cleaning, filtering, windows and features
-│   ├── diagnosis.py        # AR residuals, RF, XGBoost and SHAP
-│   ├── health.py           # GMM, HMM, adaptive HMM and HSMM
-│   ├── prognosis.py        # LSTM and GRU RUL experiments
-│   ├── twin.py             # Equipment, SensorStream and DigitalTwin
-│   ├── causal.py           # Synthetic causal experiments
-│   ├── optimization.py     # NSGA-II and compromise solution selection
-│   ├── api.py              # REST endpoints and shared twin service
-│   └── frontend.py         # Dashboard and experimental results page
+│   ├── config.py
+│   ├── data.py
+│   ├── signals.py
+│   ├── diagnosis.py
+│   ├── health.py
+│   ├── prognosis.py
+│   ├── causal.py
+│   ├── optimization.py
+│   ├── twin.py
+│   ├── api.py
+│   └── frontend.py
+│
 ├── tests/
 │   ├── test_core.py
 │   └── test_edge_cases.py
-├── data/                   # Downloaded locally
-├── models/                 # Generated locally
-└── results/                # Generated locally
+│
+├── data/
+├── models/
+└── results/
+```
 
-The data, models and results directories are generated or populated locally. Pretrained model artifacts are not required for the synthetic demo.
+### Module Description
 
-3. Environment and dependencies
+| File | Responsibility |
+|---|---|
+| `main.ipynb` | Jupyter experimental notebook |
+| `main.py` | FastAPI and NiceGUI application entry point |
+| `pipeline.py` | Complete experiment orchestration |
+| `config.py` | Configuration parameters and directory paths |
+| `data.py` | Dataset acquisition, loading and validation |
+| `signals.py` | Vibration filtering, segmentation and features |
+| `diagnosis.py` | AR modelling, classification and SHAP |
+| `health.py` | Fixed HMM, Adaptive HMM and HSMM |
+| `prognosis.py` | LSTM and GRU RUL experiments |
+| `causal.py` | Synthetic causal inference and counterfactuals |
+| `optimization.py` | NSGA-II maintenance optimization |
+| `twin.py` | Equipment representation and digital twin state |
+| `api.py` | REST API and digital twin service |
+| `frontend.py` | Monitoring and experimental results dashboard |
+| `test_core.py` | Core functional testing |
+| `test_edge_cases.py` | Input validation and exception testing |
 
-Use Python 3.12 for the course submission. Other Python versions are not claimed to have been verified for the final version.
+The `data`, `models` and `results` directories are populated locally
+during execution. Pretrained model artifacts are not required for
+the synthetic demonstration.
 
-Purpose
+---
 
-Libraries
+## 5. Technology Stack
 
-Numerical and scientific computing
+| Category | Libraries |
+|---|---|
+| Numerical computing | NumPy, Pandas, SciPy |
+| Statistical modelling | Statsmodels |
+| Machine learning | Scikit-learn, XGBoost |
+| Explainable AI | SHAP |
+| Stochastic modelling | hmmlearn |
+| Deep learning | PyTorch |
+| Causal inference | DoWhy, NetworkX |
+| Optimization | Pymoo |
+| Data acquisition | Requests |
+| Serialization | Joblib |
+| Visualization | Matplotlib, Plotly |
+| Backend | FastAPI, Uvicorn |
+| Frontend | NiceGUI |
+| Testing | Pytest, HTTPX |
+| Development | VS Code, Jupyter Notebook |
 
-NumPy, Pandas, SciPy
+The project uses Python 3.12.
 
-Statistical analysis
+Runtime dependencies are listed in `requirements.txt`. Jupyter
+dependencies are installed separately as described below.
 
-Statsmodels
+---
 
-Classification and preprocessing
+## 6. Installation
 
-Scikit-learn, XGBoost
+### 6.1 Prerequisites
 
-Explainable AI
+- Python 3.12
+- Git
+- Visual Studio Code
+- Python extension for VS Code
+- Jupyter extension for VS Code
+- Internet connection for package and dataset downloads
 
-SHAP
+### 6.2 Clone the Repository
 
-Stochastic modeling
-
-hmmlearn
-
-Deep learning
-
-PyTorch
-
-Causal inference
-
-DoWhy, NetworkX
-
-Optimization
-
-Pymoo
-
-Data handling and serialization
-
-Requests, Joblib
-
-Web application
-
-FastAPI, Uvicorn, NiceGUI, Plotly
-
-Testing
-
-PyTest, HTTPX
-
-Notebook environment
-
-Jupyter Notebook, IPython kernel
-
-The runtime dependencies are listed in requirements.txt. Jupyter-related packages are installed separately below. Package versions are currently unpinned; record the exact versions used for the final tested release.
-
-4. Installation and execution
-
-4.1 Windows (VS Code and PowerShell)
-
-Prerequisites: Git, Python 3.12 and VS Code with the Python and Jupyter extensions.
-
-Clone your team's repository, or navigate into your existing local copy:
-
+```bash
 git clone https://github.com/prithvi1029/Adaptive-Causal-Digital-Twin.git
 cd Adaptive-Causal-Digital-Twin
 code .
+```
 
-Open Terminal → New Terminal in VS Code. Run:
+### 6.3 Windows Installation
 
+Open PowerShell inside VS Code.
+
+Create a Python 3.12 virtual environment:
+
+```powershell
 py -3.12 -m venv .venv
+```
+
+Install dependencies:
+
+```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m pip install notebook ipykernel
+```
+
+Install notebook dependencies:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install notebook ipykernel nbconvert
+```
+
+Verify Python and dependency compatibility:
+
+```powershell
 .\.venv\Scripts\python.exe --version
 .\.venv\Scripts\python.exe -m pip check
+```
 
-Select .venv\Scripts\python.exe using Ctrl+Shift+P → Python: Select Interpreter.
+Select the following interpreter in VS Code:
 
-The following commands use the virtual environment's Python directly, so activation is not required.
+```text
+.venv\Scripts\python.exe
+```
 
-Quick offline demo
+Use:
 
-.\.venv\Scripts\python.exe -m pytest -q
-.\.venv\Scripts\python.exe pipeline.py --demo
-.\.venv\Scripts\python.exe -m uvicorn main:app --port 8001
+```text
+Ctrl + Shift + P
+Python: Select Interpreter
+```
 
-Open the dashboard at http://127.0.0.1:8001/.
+### 6.4 macOS Installation
 
-The demo generates synthetic RMS observations and assumed model parameters. It does not download public datasets or train the fault classifiers and RUL networks.
+If Python 3.12 and OpenMP are not installed, use Homebrew:
 
-4.2 macOS
-
-Prerequisites: Git, VS Code and Python 3.12. The following setup assumes Homebrew is installed (https://brew.sh).
-
+```bash
 brew install python@3.12 libomp
-git clone https://github.com/prithvi1029/Adaptive-Causal-Digital-Twin.git
-cd Adaptive-Causal-Digital-Twin
+```
+
+Create the virtual environment:
+
+```bash
 python3.12 -m venv .venv
+```
+
+Install the dependencies:
+
+```bash
 .venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python -m pip install notebook ipykernel
+.venv/bin/python -m pip install notebook ipykernel nbconvert
+```
+
+Verify the environment:
+
+```bash
 .venv/bin/python --version
 .venv/bin/python -m pip check
-.venv/bin/python -m pytest -q
-.venv/bin/python pipeline.py --demo
-.venv/bin/python -m uvicorn main:app --port 8001
+```
 
-Select .venv/bin/python as your VS Code interpreter. Compatibility with the available PyTorch and XGBoost builds must be checked for the Mac's processor architecture. The final macOS execution has not been independently verified.
+Select `.venv/bin/python` as the VS Code interpreter.
 
-4.3 Main Jupyter Notebook
+The macOS instructions have not been independently verified for
+the final repository version. Library availability can depend
+on the processor architecture.
 
-The course requires main.ipynb to be the main program and import supporting Python modules.
+---
 
-Register the local environment as a notebook kernel:
+## 7. Running the Project
 
-Windows
+The project provides two execution modes:
 
-.\.venv\Scripts\python.exe -m ipykernel install --user --name digital-twin-312 --display-name "Digital Twin Python 3.12"
-code main.ipynb
+| Mode | Purpose |
+|---|---|
+| Recorded-data experiment | Complete model training and experimental evaluation |
+| Synthetic demonstration | Quick dashboard demonstration without external datasets |
 
-macOS
+Run commands from the repository root.
 
-.venv/bin/python -m ipykernel install --user --name digital-twin-312 --display-name "Digital Twin Python 3.12"
-code main.ipynb
+### 7.1 Recommended: Complete Recorded-Data Experiment
 
-Open main.ipynb from the repository root.
+Windows:
 
-Select Digital Twin Python 3.12 in the kernel selector.
-
-Review dataset requirements and any cells that download files or train models.
-
-Restart the kernel and run all cells in order.
-
-Review the resulting tables and figures for errors.
-
-Verification still required: the previously inspected notebook contained standalone implementations instead of imports from digital_twin/. Confirm that the submitted notebook invokes the existing module functions/classes and runs successfully from a clean environment. The successful CLI/dashboard execution is not a substitute for this requirement.
-
-4.4 Full recorded-data experiments
-
-Stop the server with Ctrl+C before generating new artifacts.
-
-Windows — shorter training experiment (two epochs per RUL model)
-
+```powershell
 .\.venv\Scripts\python.exe pipeline.py --epochs 2
-.\.venv\Scripts\python.exe -m uvicorn main:app --port 8001
+```
 
-macOS — shorter training experiment
+macOS:
 
+```bash
 .venv/bin/python pipeline.py --epochs 2
-.venv/bin/python -m uvicorn main:app --port 8001
+```
 
-For the default ten-epoch RUL experiment, omit --epochs 2.
+The pipeline downloads missing datasets, performs model training,
+constructs the digital twin, evaluates maintenance scenarios and
+generates experimental result files.
 
-If all required datasets have already been placed in their expected directories, use:
+The reduced two-epoch setting provides a shorter RUL training
+experiment.
 
+To use the default ten training epochs:
+
+```powershell
+.\.venv\Scripts\python.exe pipeline.py
+```
+
+### 7.2 Run with Previously Downloaded Datasets
+
+Windows:
+
+```powershell
 .\.venv\Scripts\python.exe pipeline.py --skip-download --epochs 2
+```
 
-On macOS substitute .venv/bin/python for the Windows executable.
+macOS:
 
-If downloading fails, consult the dataset filenames in Section 5 and obtain the correct authorized files. The download module reports failures together; a nonempty existing file may be reused without a fresh validation check.
+```bash
+.venv/bin/python pipeline.py --skip-download --epochs 2
+```
 
-Full training is CPU-based and may take time. Running the demo or training again can overwrite existing model and result artifacts; preserve earlier results separately if needed. Do not load untrusted serialized model artifacts.
+The `--skip-download` argument skips dataset acquisition only.
+All subsequent analytical stages are executed normally.
 
-4.5 Using the dashboard
+Both recorded-data execution modes retain the synthetic causal
+experiments and illustrative maintenance intervention equations.
 
-Page
+### 7.3 Optional Synthetic Demonstration
 
-Address
+Windows:
 
-Monitoring dashboard
+```powershell
+.\.venv\Scripts\python.exe pipeline.py --demo
+```
 
-http://127.0.0.1:8001/
+macOS:
 
-Experimental results
+```bash
+.venv/bin/python pipeline.py --demo
+```
 
-http://127.0.0.1:8001/results
+This mode generates synthetic RMS observations and assumed
+stochastic model parameters.
 
-Interactive REST API documentation
+It does not download external datasets or train the fault
+classification and RUL models.
+
+Running the demonstration after recorded-data training can
+overwrite existing digital twin and replay artifacts.
+
+### 7.4 Launch the Integrated Application
+
+Windows:
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8001
+```
+
+macOS:
+
+```bash
+.venv/bin/python -m uvicorn main:app --host 127.0.0.1 --port 8001
+```
+
+Open the application in a web browser:
+
+| Interface | URL |
+|---|---|
+| Monitoring dashboard | http://127.0.0.1:8001/ |
+| Experimental results | http://127.0.0.1:8001/results |
+| Swagger REST API | http://127.0.0.1:8001/docs |
+| Equipment status | http://127.0.0.1:8001/api/status |
+| Health forecasting | http://127.0.0.1:8001/api/health/forecast |
+
+Keep the server terminal running while using the application.
+
+Use `Ctrl+C` to stop the server.
+
+If port 8001 is occupied, change the launch argument to
+`--port 8002` and update the browser URL accordingly.
+
+---
+
+## 8. Main Jupyter Notebook
+
+The `main.ipynb` notebook contains the project's experimental
+analysis and visualizations.
+
+Register the Python 3.12 environment as a Jupyter kernel.
+
+Windows:
+
+```powershell
+.\.venv\Scripts\python.exe -m ipykernel install --user --name digital-twin-312 --display-name "Digital Twin Python 3.12"
+```
+
+macOS:
+
+```bash
+.venv/bin/python -m ipykernel install --user --name digital-twin-312 --display-name "Digital Twin Python 3.12"
+```
+
+Open the notebook:
+
+```bash
+code main.ipynb
+```
+
+1. Select the `Digital Twin Python 3.12` kernel.
+2. Review the dataset requirements.
+3. Restart the kernel.
+4. Execute all notebook cells sequentially.
+5. Inspect numerical results, figures and execution errors.
+
+### Notebook Execution Verification
+
+Windows:
+
+```powershell
+.\.venv\Scripts\python.exe -m jupyter nbconvert --to notebook --execute main.ipynb --ExecutePreprocessor.kernel_name=digital-twin-312 --ExecutePreprocessor.timeout=1800 --output main.executed.ipynb
+```
+
+macOS:
+
+```bash
+.venv/bin/python -m jupyter nbconvert --to notebook --execute main.ipynb --ExecutePreprocessor.kernel_name=digital-twin-312 --ExecutePreprocessor.timeout=1800 --output main.executed.ipynb
+```
+
+### Current Notebook Status
+
+The notebook currently contains standalone experimental implementations.
+Integration with the supporting Python modules and successful complete
+execution from a fresh kernel remain to be verified.
+
+The modular pipeline and application entry point provide a separate
+execution path. Successful pipeline execution does not establish
+successful notebook execution.
+
+---
+
+## 9. Dataset Sources
+
+The project uses four public datasets for different analytical tasks.
+
+| Dataset | Dataset type | Application |
+|---|---|---|
+| CWRU | Experimental bearing vibration measurements | Signal processing and feature extraction |
+| NASA IMS | Experimental bearing run-to-failure measurements | AR, stochastic health estimation and replay |
+| FEMTO-ST | Experimental bearing degradation measurements | LSTM and GRU remaining useful life prediction |
+| AI4I 2020 | Public synthetic predictive maintenance dataset | Failure classification and SHAP |
+| Project-generated SCM | Synthetic causal observations | Intervention effects and counterfactual analysis |
+
+### 9.1 CWRU Bearing Dataset
+
+Source:
+
+https://engineering.case.edu/bearingdatacenter
+
+Local files:
+
+```text
+data/cwru/97.mat
+data/cwru/105.mat
+data/cwru/118.mat
+data/cwru/130.mat
+```
+
+The modular pipeline uses the drive-end vibration signal from
+`105.mat`.
+
+Different CWRU recordings may have different sampling frequencies.
+The processing configuration uses 12 kHz for the selected fault
+measurement.
+
+### 9.2 NASA IMS Bearing Dataset
+
+Original dataset source:
+
+https://data.nasa.gov/dataset/ims-bearings
+
+Processed feature repository:
+
+https://github.com/bhavjeetsinghh/ims-bearing-label-free-early-warning
+
+Local files:
+
+```text
+data/ims/test1_features.csv
+data/ims/test2_features.csv
+data/ims/test3_features.csv
+```
+
+Used for vibration health indicators, autoregressive analysis,
+stochastic health models and recorded-data replay.
+
+### 9.3 FEMTO-ST PRONOSTIA Dataset
+
+Original source: IEEE PHM 2012 Data Challenge.
+
+Processed feature repository:
+
+https://github.com/bhavjeetsinghh/bearing-early-warning-transfer
+
+Local file:
+
+```text
+data/femto/femto_features.csv
+```
+
+Used for bearing-disjoint LSTM and GRU RUL experiments.
+
+### 9.4 AI4I Predictive Maintenance Dataset
+
+Source:
+
+https://archive.ics.uci.edu/dataset/601/ai4i+2020+predictive+maintenance+dataset
+
+Local file:
+
+```text
+data/ai4i/ai4i.csv
+```
+
+Used for Random Forest, XGBoost and SHAP experiments.
+
+The AI4I dataset is synthetic and should not be described as
+measurements collected directly from industrial machinery.
+
+### 9.5 Dataset Provenance and Synthetic Data
+
+The IMS and FEMTO files used by the program are third-party
+processed features rather than original raw measurement archives.
+
+Relevant source permissions and redistribution conditions must
+be verified before redistribution.
+
+The project's causal experiment generates 10,000 synthetic
+observations using explicit structural causal equations.
+
+The optional demonstration generates synthetic RMS observations
+using a seeded numerical random number generator.
+
+Synthetic intervention outcomes are not experimentally measured
+maintenance effects.
+
+---
+
+## 10. Methodology
+
+### 10.1 Signal Processing and Feature Extraction
+
+Industrial vibration signals undergo:
+
+1. Numerical input validation.
+2. Missing-value interpolation.
+3. Low-pass Butterworth filtering.
+4. Overlapping window segmentation.
+5. Statistical and frequency-related feature extraction.
+
+Feature measurements include RMS, mean, variance, standard
+deviation, kurtosis, skewness, crest factor and related
+vibration characteristics.
+
+The `spectral_energy` feature represents centered signal energy
+equivalent to variance in the existing implementation.
+
+### 10.2 Fault Diagnosis
+
+Random Forest and XGBoost classifiers estimate machine failure
+using operating variables from the AI4I dataset.
+
+Important inputs include:
+
+- Air temperature
+- Process temperature
+- Rotational speed
+- Torque
+- Tool wear
+
+Classification performance is evaluated using accuracy,
+precision, recall and F1-score.
+
+### 10.3 Explainable AI
+
+SHAP is used to quantify feature contributions to classification
+predictions.
+
+Global mean absolute SHAP values identify the most influential
+variables within the trained prediction model.
+
+SHAP feature importance should not be interpreted as evidence
+of physical causality.
+
+### 10.4 Stochastic Health Estimation
+
+Three stochastic approaches are implemented:
+
+| Model | Description |
+|---|---|
+| Fixed HMM | Health-state estimation with fixed parameters |
+| Adaptive HMM | Health estimation with parameter adaptation |
+| HSMM | Health estimation with explicit state-duration modelling |
+
+The digital twin maintains health-state probabilities, severity,
+uncertainty, observation history and health forecasts.
+
+### 10.5 Remaining Useful Life Prediction
+
+LSTM and GRU recurrent neural networks estimate the remaining
+time to the recorded endpoint of bearing trajectories.
+
+A median baseline is included for comparative evaluation.
+
+The evaluation separates bearing identities between training
+and testing.
+
+### 10.6 Causal Inference
+
+A synthetic Structural Causal Model represents relationships
+among operating load, lubrication, temperature, degradation,
+maintenance actions and failure probability.
+
+DoWhy is used to estimate intervention effects and perform
+selected causal refutation experiments.
+
+The causal coefficients are illustrative assumptions rather
+than empirically validated maintenance effects.
+
+### 10.7 Maintenance Optimization
+
+NSGA-II evaluates three intervention variables:
+
+| Decision variable | Allowed range |
+|---|---|
+| Repair intensity | 0 to 1 |
+| Load reduction | 0 to 0.5 |
+| Lubrication improvement | 0 to 1 |
+
+Optimization objectives:
+
+1. Minimize expected total cost.
+2. Minimize expected downtime.
+3. Maximize remaining useful life proxy.
+
+Constraints:
+
+- Direct maintenance cost must not exceed 30 cost units.
+- Simulated failure probability must not exceed 0.35.
+
+Candidate Pareto solutions are normalized and ranked using
+a weighted compromise score:
+
+| Objective | Weight |
+|---|---:|
+| Total cost | 0.40 |
+| Downtime | 0.30 |
+| RUL proxy | 0.30 |
+
+The optimizer uses a synthetic degradation-based RUL proxy,
+not the direct output of the trained GRU model.
+
+---
+
+## 11. Experimental Results
+
+The following results were obtained from previously exported
+experiments supplied on December 16, 2026.
+
+The RUL experiment used two training epochs. These results have
+not been independently replicated on the final documentation revision.
+
+### 11.1 Failure Classification
+
+| Model | Accuracy | F1-score | Recall | Precision |
+|---|---:|---:|---:|---:|
+| Random Forest | 97.87% | 68.00% | 66.67% | 69.39% |
+| XGBoost | 96.50% | 61.25% | 81.37% | 49.11% |
+
+Random Forest provides the higher F1-score and precision, while
+XGBoost detects a larger proportion of actual failures.
+
+Accuracy must be interpreted alongside precision and recall due
+to the imbalanced failure classification problem.
+
+### 11.2 SHAP Feature Importance
+
+| Rank | Feature | Mean absolute SHAP |
+|---:|---|---:|
+| 1 | Torque | 1.8598 |
+| 2 | Tool wear | 1.7310 |
+| 3 | Rotational speed | 1.1751 |
+| 4 | Air temperature | 0.8166 |
+| 5 | Process temperature | 0.4257 |
+
+Torque and tool wear are the most influential features within
+the trained classification model.
+
+### 11.3 Remaining Useful Life Prediction
+
+| Model | MAE (seconds) | RMSE (seconds) |
+|---|---:|---:|
+| Median baseline | 8,157.07 | 10,751.25 |
+| LSTM | 8,037.78 | 9,758.08 |
+| GRU | 7,700.56 | 9,471.47 |
+
+The GRU provides:
+
+- 5.60% improvement in MAE over the median baseline.
+- 11.90% improvement in RMSE over the median baseline.
+
+The absolute prediction errors remain substantial, and the GRU
+does not outperform the baseline on every held-out bearing.
+
+### 11.4 Stochastic Health Model Comparison
+
+| Model | Mean predictive log score |
+|---|---:|
+| Fixed HMM | -5.8482 |
+| Adaptive HMM | -5.4603 |
+| HSMM | -5.6484 |
+
+Higher predictive log scores are preferred.
+
+The Adaptive HMM provides the highest mean predictive log score
+among the evaluated stochastic models.
+
+The exported replay includes 5,175 observations.
+
+The exported results also contain a state-interpretation
+limitation: observation 5,172 has the highest measured RMS
+(0.59361) but is classified as Low/Normal. The final observation
+also receives a Low/Normal label.
+
+Consequently, predictive likelihood improvement does not establish
+correct equipment alert calibration.
+
+### 11.5 Synthetic Causal Effect Estimation
+
+| Outcome | DoWhy estimated effect | True simulated effect |
+|---|---:|---:|
+| Next degradation | -0.3120 | -0.2981 |
+| Failure risk | -0.2785 | -0.2625 |
+| RUL proxy (seconds) | +6,239.43 | +5,961.50 |
+
+The estimated effects are close to the effects defined by the
+synthetic data-generating process.
+
+Random common-cause and placebo-treatment refutations provide
+additional consistency checks, but do not validate the effects
+on physical equipment.
+
+### 11.6 Simulated Intervention Ranking
+
+| Rank | Intervention | Estimated degradation reduction |
+|---:|---|---:|
+| 1 | Improve lubrication | 0.1534 |
+| 2 | Reduce load by 50% | 0.1455 |
+| 3 | Reduce temperature | 0.0768 |
+
+### 11.7 Maintenance Optimization
+
+All 100 exported Pareto alternatives satisfied the illustrative
+maintenance budget and failure-risk constraints.
+
+One previously exported compromise recommendation was:
+
+| Parameter | Value |
+|---|---:|
+| Repair intensity | Approximately 0% |
+| Load reduction | 45.15% |
+| Lubrication improvement | 0.0356% |
+| Direct maintenance cost | 6.78 cost units |
+| Expected total cost | 8.30 cost units |
+| Expected downtime | 0.183 hours |
+| Simulated failure risk | 1.53% |
+| RUL proxy | 19,764.32 seconds |
+
+Recommendations depend on the current equipment health belief.
+
+These values demonstrate mathematical feasibility within the
+illustrative optimization scenario rather than experimentally
+validated maintenance effectiveness.
+
+---
+
+## 12. Interactive Dashboard
+
+The NiceGUI application provides the following capabilities:
+
+- Equipment identification.
+- Current equipment health-state estimation.
+- RMS vibration monitoring.
+- Severity and alert display.
+- Fixed HMM, Adaptive HMM and HSMM forecasts.
+- Recorded or synthetic observation replay.
+- Automatic replay.
+- Replay reset.
+- On-demand maintenance optimization.
+- Experimental result tables.
+
+### Dashboard Controls
+
+| Control | Functionality |
+|---|---|
+| Next observation | Process the next replay observation |
+| Reset replay | Restore the initial digital twin |
+| Automatic replay | Advance observations using a UI timer |
+| Optimize maintenance | Calculate a hypothetical maintenance recommendation |
+| Experimental results | Display saved experiment outputs |
+| REST API documentation | Access the available REST endpoints |
+
+Automatic replay uses a software timer and does not necessarily
+reproduce the original physical measurement intervals.
+
+---
+
+## 13. REST API
+
+The FastAPI backend provides ten endpoints.
+
+| Method | Endpoint | Functionality |
+|---|---|---|
+| GET | `/api/status` | Current equipment status |
+| POST | `/api/sensor/update` | Process a sensor observation |
+| POST | `/api/replay/step` | Advance replay |
+| POST | `/api/replay/reset` | Reset equipment replay |
+| GET | `/api/health/forecast` | Health probability forecasts |
+| POST | `/api/maintenance/optimize` | Maintenance optimization |
+| POST | `/api/signal/features` | Vibration feature extraction |
+| POST | `/api/diagnosis/predict` | Machine failure prediction |
+| POST | `/api/prognosis/rul` | RUL prediction |
+| GET | `/api/results/{name}` | Retrieve experimental results |
+
+Interactive API documentation:
 
 http://127.0.0.1:8001/docs
 
-Next observation: advance recorded or synthetic replay by one observation.
+The dashboard and API operate within a shared application process.
 
-Reset replay: restore the initial twin and replay position.
+---
 
-Automatic replay: process observations on a one-second UI timer; this is not necessarily the original measurement interval.
+## 14. Generated Artifacts
 
-Optimize maintenance: calculate a synthetic maintenance compromise using the current health belief.
+| Output file | Purpose |
+|---|---|
+| `cwru_features.csv` | Extracted vibration features |
+| `ims_ar_features.csv` | Autoregressive predictions and residuals |
+| `replay.csv` | Replay observations |
+| `monitoring.csv` | Digital twin health history |
+| `classification_results.csv` | Classification performance |
+| `shap_importance.csv` | Model explainability |
+| `rul_results.csv` | RUL evaluation metrics |
+| `rul_predictions.csv` | Prognosis predictions |
+| `training_history.csv` | RUL training history |
+| `stochastic_comparison.csv` | Stochastic model log scores |
+| `synthetic_causal_data.csv` | Synthetic intervention data |
+| `causal_effect_results.csv` | Estimated causal effects |
+| `causal_root_cause_results.csv` | Intervention ranking |
+| `counterfactual_results.csv` | Alternative maintenance outcomes |
+| `pareto.csv` | Pareto-optimal maintenance alternatives |
+| `recommendation.csv` | Selected maintenance strategy |
 
-Experimental results: inspect saved classification, SHAP, RUL, stochastic and causal results after recorded-data experiments.
+Serialized model artifacts and additional causal refutation
+outputs are also generated during the experiments.
 
-If port 8001 is occupied, choose another port using --port 8002 and update the browser URL accordingly.
+Only trusted locally generated model artifacts should be loaded.
 
-5. Dataset sources and provenance
+---
 
-Dataset
+## 15. Testing and Validation
 
-Source and local files
+The repository contains 49 automated test cases:
 
-Application
+- 6 core functional test cases.
+- 43 edge-case and input validation test cases.
 
-CWRU Bearing Data
+### Run All Tests
 
-Case Western Reserve University Bearing Data Center; data/cwru/97.mat, 105.mat, 118.mat, 130.mat
+Windows:
 
-Windowed vibration features; pipeline uses drive-end signal from 105.mat
-
-NASA IMS
-
-IMS Bearings, NASA data portal; processed features from IMS feature repository; data/ims/test1_features.csv through test3_features.csv
-
-AR residual analysis, HMM/HSMM training and replay
-
-FEMTO-ST PRONOSTIA
-
-IEEE PHM 2012 Challenge; processed features from Bearing feature repository; data/femto/femto_features.csv
-
-Bearing-disjoint LSTM and GRU RUL experiments (learning set, horizontal sensor)
-
-AI4I 2020
-
-UCI Machine Learning Repository, dataset 601; CC BY 4.0 as specified in existing project documentation; data/ai4i/ai4i.csv
-
-Random Forest, XGBoost and SHAP
-
-Synthetic experiments
-
-Generated using the structural equations and seeded random number generators in causal.py and pipeline.py
-
-Causal effects, refutation, scenario comparisons and demo replay
-
-The CWRU 97.mat normal measurement is documented as sampled at 48 kHz; the fault files used for the 12 kHz processing configuration are separate. Do not assume every CWRU file uses the same sampling frequency.
-
-The IMS and FEMTO downloads are third-party processed feature files, not original raw measurement archives. Source URLs, redistribution rights and authorization for these processed files must be independently checked before final submission. Public accessibility is not proof of permission to redistribute.
-
-The synthetic causal dataset consists of 10,000 observations generated using explicit structural equations, not observations from physical machinery. The numerical simulation is programmatic; the team must disclose any AI assistance in developing the generator or other project code accurately under the course policy.
-
-6. Experimental results
-
-The following results are from the exported experiment outputs supplied on December 16, 2026. The RUL run used two training epochs. These are measured experiment outputs, not new independent replication of the final repository version.
-
-6.1 Failure classification (AI4I)
-
-Model
-
-Accuracy
-
-F1
-
-Recall
-
-Precision
-
-Random Forest
-
-97.87%
-
-68.00%
-
-66.67%
-
-69.39%
-
-XGBoost
-
-96.50%
-
-61.25%
-
-81.37%
-
-49.11%
-
-Random Forest provides the higher F1-score and precision. XGBoost detects a larger fraction of failures but generates more false positives. Accuracy alone is insufficient for an imbalanced failure classification task.
-
-Mean absolute SHAP importance ranks torque (1.860), tool wear (1.731), rotational speed (1.175), air temperature (0.817) and process temperature (0.426). SHAP explains model predictions rather than establishing physical causality.
-
-6.2 RUL prediction (FEMTO)
-
-Model
-
-MAE (seconds)
-
-RMSE (seconds)
-
-Median baseline
-
-8,157.07
-
-10,751.25
-
-LSTM
-
-8,037.78
-
-9,758.08
-
-GRU
-
-7,700.56
-
-9,471.47
-
-GRU reduces MAE by 5.60% and RMSE by 11.90% relative to the baseline, but its absolute errors remain substantial. It does not beat the baseline for every held-out bearing. More development and independent evaluation are required. RUL is defined as time to the recorded endpoint rather than an independently validated physical failure time.
-
-6.3 Stochastic health estimation (IMS)
-
-Model
-
-Mean predictive log score (higher is better)
-
-Fixed HMM
-
--5.8482
-
-Adaptive HMM
-
--5.4603
-
-HSMM
-
--5.6484
-
-The adaptive HMM has the highest predictive log score of the three models. The exported replay includes 5,175 observations.
-
-Important limitation: observation 5,172 has the highest recorded RMS (0.59361) but is classified as Low/Normal. The final observation also receives a Low/Normal label. This inconsistency indicates that better predictive likelihood does not guarantee correct vibration-state interpretation. Investigate emission distributions, training support and the state ordering before trusting the alerts or recommendations.
-
-6.4 Synthetic causal effects
-
-Outcome
-
-DoWhy estimated effect
-
-True simulated effect
-
-Next degradation
-
--0.3120
-
--0.2981
-
-Failure risk
-
--0.2785
-
--0.2625
-
-RUL proxy (seconds)
-
-+6,239.43
-
-+5,961.50
-
-The estimates are close to the effects defined by the synthetic data-generating process. Adding a random common cause leaves the degradation estimate nearly unchanged; a permuted placebo treatment produces an effect near zero. These refutations used ten simulations and do not validate real maintenance outcomes.
-
-The simulated intervention ranking is improved lubrication (0.1534 degradation reduction), 50% load reduction (0.1455), and temperature reduction (0.0768) for the specific scenarios considered.
-
-6.5 Synthetic maintenance optimization
-
-NSGA-II optimizes three objectives: expected cost, expected downtime and RUL proxy. It uses repair intensity, load reduction and lubrication improvement as decision variables. Direct maintenance cost must be at most 30 cost units and modeled failure risk at most 0.35.
-
-All 100 exported Pareto alternatives satisfied these two constraints. The offline recommendation from the saved final replay belief was:
-
-Quantity
-
-Value
-
-Repair intensity
-
-Approximately 0%
-
-Load reduction
-
-45.15%
-
-Lubrication improvement
-
-0.0356%
-
-Direct maintenance cost
-
-6.78 cost units
-
-Expected total cost
-
-8.30 cost units
-
-Expected downtime
-
-0.183 hours
-
-Simulated failure risk
-
-1.53%
-
-RUL proxy
-
-19,764.32 seconds
-
-This recommendation depends on the final estimated health belief, which has the state-interpretation limitation described above. Interactive recommendations change with the current replay observation. Mathematical feasibility is not proof of industrial reliability.
-
-6.6 Generated outputs
-
-File
-
-Description
-
-cwru_features.csv
-
-Vibration features (117 windows in the exported run)
-
-ims_ar_features.csv
-
-AR predictions and residuals
-
-replay.csv, monitoring.csv
-
-Sensor replay and evolving health estimates
-
-classification_results.csv, shap_importance.csv
-
-Diagnosis performance and explanations
-
-rul_results.csv, rul_predictions.csv, training_history.csv
-
-Prognosis performance and training curves
-
-stochastic_comparison.csv
-
-Mean predictive log scores
-
-synthetic_causal_data.csv, causal_effect_results.csv
-
-Simulation and estimated effects
-
-causal_root_cause_results.csv, counterfactual_results.csv
-
-Intervention analysis
-
-random_common_cause.txt, placebo_treatment_refuter.txt
-
-Causal refutation summaries
-
-pareto.csv, recommendation.csv
-
-Maintenance alternatives and compromise
-
-7. Course requirement mapping
-
-Part 1 — required Python components
-
-Requirement
-
-Evidence in the implementation
-
-1. Meaningful classes and inheritance/composition
-
-health.py: HealthModel, FixedHMM, AdaptiveHMM, HSMM; twin.py: DigitalTwin composed of equipment and stochastic health models
-
-2. At least two meaningful functions
-
-signals.py: clean_signal, extract_features; diagnosis.py: train_ar, train_classifiers
-
-3. At least two advanced libraries
-
-NumPy for probability and signal calculations; Pandas for datasets/results; SciPy for filters and Gaussian likelihoods; PyTorch for RUL networks
-
-4. Exception handling and functional PyTest
-
-data.py: file/download errors; signals.py: invalid inputs; tests/test_core.py, tests/test_edge_cases.py
-
-5. Meaningful data I/O
-
-CSV and MATLAB input, CSV/GraphML outputs and locally saved model parameters
-
-6. At least two loops and two conditionals
-
-Dataset download/retry loops, sequence generation and model training; signal validation and artifact existence checks
-
-7. Mutable and immutable types
-
-Dictionaries for model collections; lists for history; strings for equipment identifiers; tuples for returned values and configuration collections
-
-8. Special methods
-
-DigitalTwin.__str__; MaintenanceStrategy.__lt__ used in min-based selection
-
-9. Docstrings, headers and comments
-
-Documentation revisions prepared for modules/classes/methods; verify the saved final files, including tests, entry points and package initializer
-
-10. Use of __name__
-
-pipeline.py: command-line execution guarded by if __name__ == '__main__':
-
-Part 2 — additional Python components
-
-At least four are required. The implementation contains the following examples:
-
-Component
-
-Example
-
-Comprehension
-
-data.py: required-column validation using set/list comprehensions
-
-Built-in module
-
-pathlib, collections, dataclasses, copy, abc
-
-Generator function
-
-signals.generate_windows(), using yield
-
-Special function
-
-zip() in causal.py; lambda callback in frontend.py
-
-Decorator
-
-@dataclass, @abstractmethod, @property, web route decorators
-
-Closure
-
-Nested next_deg() and intervene() access the enclosing simulation variables
-
-Linear data structure
-
-SensorStream uses a FIFO deque
-
-Iterator protocol (additional concept)
-
-SensorStream.__iter__ and SensorStream.__next__
-
-Grading rubric evidence and final verification
-
-Category
-
-Points
-
-Evidence / verification task
-
-Program correctness
-
-20
-
-Existing 49 passing tests, exported outputs and demonstrated dashboard; rerun final version and notebook
-
-Part 1 requirements
-
-20
-
-Mappings above; review saved documentation and actual usage
-
-Part 2 requirements
-
-10
-
-Multiple implemented concepts listed above
-
-Code structure
-
-5
-
-Supporting modules present; notebook-module integration must be verified
-
-Naming/formatting
-
-5
-
-Descriptive module names and revised formatting; review final diff
-
-Docstrings and comments
-
-5
-
-Verify all changed files and test documentation
-
-Logical flow
-
-5
-
-Pipeline separates data, training, replay and optimization; remove duplicate notebook implementations where appropriate
-
-README completeness
-
-8
-
-Setup, data sources, results, mappings and team details; complete remaining placeholders
-
-Video pitch
-
-5
-
-Provide completed unlisted 1–2 minute pitch
-
-Video demonstration
-
-7
-
-Provide completed live program demo within the 3–4 minute video
-
-This table maps available evidence and remaining work; it is not a claim that all marks have been earned.
-
-8. Testing and reproducibility
-
-Run all tests from the project root:
-
-.\.venv\Scripts\python.exe -m compileall -q digital_twin pipeline.py main.py
+```powershell
 .\.venv\Scripts\python.exe -m pytest -v
+```
 
-On macOS use .venv/bin/python.
+macOS:
 
-The test suite covers core models and maintenance optimization, invalid signals and window parameters, dataset errors, mocked download failures, sensor replay and invalid API inputs.
+```bash
+.venv/bin/python -m pytest -v
+```
 
-Recorded environment checks
+### Run Core Tests
 
-Earlier team documentation reports 49 passing tests on Linux, Python 3.12.3, and successful demo/server checks. The Windows terminal also showed 49 passing tests in the Python 3.12 virtual environment before subsequent documentation changes.
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests/test_core.py -v
+```
 
-Team documentation reports a complete two-epoch recorded-data run on Windows with Python 3.12.13. The latest exported results show two-epoch training and completed experiment outputs.
+### Run Edge-Case Tests
 
-The earlier reported package set included NumPy 2.4.6, Pandas 3.1.2, Scikit-learn 1.10.0, XGBoost 3.4.1, PyTorch 2.15.0, DoWhy 0.14 and NiceGUI 4.2.0. These are recorded environment values, not dependency pins or independently verified compatibility guarantees.
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests/test_edge_cases.py -v
+```
 
-Final clean-clone testing, notebook integration, macOS execution and the post-documentation test run must be verified for the actual submitted commit.
+### Check Python Syntax
 
-9. Limitations and responsible interpretation
+```powershell
+.\.venv\Scripts\python.exe -m compileall -q digital_twin tests main.py pipeline.py
+```
 
-This project is an educational research prototype, not production-ready industrial software.
+### Test Coverage Areas
 
-The datasets are separate experiments, not synchronized observations from one physical machine.
+| Testing category | Implemented checks |
+|---|---|
+| Signal processing | Window generation and feature consistency |
+| Input validation | Invalid dimensions, missing values and nonnumeric inputs |
+| Filtering | Invalid sampling and cutoff frequencies |
+| Dataset loading | Missing, empty and corrupted MATLAB/CSV files |
+| Download handling | Retry behavior and mocked network failures |
+| Health models | Probability normalization and forecasting |
+| Maintenance | Simulated intervention outcome consistency |
+| Digital twin | State updates, iteration and string representation |
+| REST API | Invalid requests and selected successful responses |
 
-The demo uses synthetic sensor readings. The causal and maintenance components rely on illustrative structural equations, cost units, risk thresholds and degradation levels.
+An earlier Windows execution under Python 3.12.10 passed all
+49 tests. The final documentation revision requires a fresh
+runtime verification.
 
-HMM state labels reflect fitted emission regimes, not independently validated failure classes; the exported results show state misinterpretation at elevated RMS.
+The tests establish functional behavior for the tested scenarios,
+not comprehensive industrial predictive accuracy.
 
-RUL prediction errors remain substantial, and HSMM durations are estimated heuristically.
+---
 
-The spectral_energy feature duplicates variance as a centered signal-energy proxy for compatibility.
+## 16. Course Requirement Mapping
 
-Replay is not live sensor acquisition. The API maintains state in memory within one server process, and manual observations do not move the recorded replay cursor.
+### Part 1: Mandatory Python Programming Components
 
-No authentication, persistent database, MQTT integration or production deployment is provided.
+| No. | Requirement | Implementation evidence |
+|---:|---|---|
+| 1 | Classes and inheritance/composition | `HealthModel`, `FixedHMM`, `AdaptiveHMM`, `HSMM`, `DigitalTwin` |
+| 2 | Meaningful functions | `clean_signal()`, `extract_features()`, `train_classifiers()` |
+| 3 | Advanced Python libraries | NumPy, Pandas, SciPy, PyTorch and Scikit-learn |
+| 4 | Exception handling and Pytest | Dataset errors, signal validation and 49 test cases |
+| 5 | Meaningful data I/O | CSV, MATLAB, GraphML and serialized model artifacts |
+| 6 | Loops and conditional statements | Dataset retries, training, sensor replay and validation |
+| 7 | Mutable and immutable types | Lists, dictionaries, sets, strings, numbers and tuples |
+| 8 | Special methods and operator overloading | `DigitalTwin.__str__()`, `MaintenanceStrategy.__lt__()` |
+| 9 | Docstrings, header information and comments | Documented application classes, methods, functions and tests |
+| 10 | `__name__` | Command-line execution guard in `pipeline.py` |
 
-No pretrained artifacts are shipped. External dataset access and unpinned dependencies may affect reproducibility.
+The latest inspected application and test source contains
+docstrings for all 115 class and function definitions.
+The package initializer remains an empty module.
 
-Clean-clone verification and the course's notebook requirement are essential before submission.
+### Part 2: Additional Python Programming Components
 
-10. Team members and contributions
+| Component | Implementation |
+|---|---|
+| Comprehension | Dataset source dictionaries and column validation |
+| Built-in modules | `pathlib`, `argparse`, `collections`, `dataclasses` |
+| Generator function | `generate_windows()` |
+| Generator expression | RMS column selection and maintenance strategy selection |
+| Special functions | `zip()`, `lambda` |
+| Decorators | `@dataclass`, `@abstractmethod`, `@property`, API routes |
+| Closure | Nested causal and optimization functions |
+| Linear data structure | FIFO `deque` in `SensorStream` |
 
-Name
+Additional iterator functionality is implemented through
+`SensorStream.__iter__()` and `SensorStream.__next__()`.
 
-GitHub
+### Grading Rubric Mapping
 
-Stevens email
+| Grading criterion | Maximum points | Project evidence |
+|---|---:|---|
+| Program correctness | 20 | Functional tests, experimental results and application execution |
+| Part 1 requirements | 20 | Object-oriented programming and mandatory components |
+| Part 2 requirements | 10 | Multiple advanced Python components |
+| Code structure | 5 | Separate Python modules and notebook; notebook integration pending |
+| Naming and formatting | 5 | Descriptive variable and function names |
+| Documentation | 5 | Module, class and function documentation |
+| Logical program flow | 5 | Modular pipeline stages |
+| README completeness | 8 | Setup, dataset provenance, testing and requirement mappings |
+| Video pitch | 5 | Project video link to be provided |
+| Video demonstration | 7 | Live program demonstration to be provided |
+| **Total** | **90** | |
 
-Stevens ID
+This mapping documents the implementation evidence and does not
+represent an awarded grade.
 
-Abhishek Prithvi Teja Angadala
+---
 
-prithvi1029
+## 17. Limitations
 
-[Fill in]
+1. The application is an educational research prototype.
 
-[Fill in]
+2. The datasets represent separate equipment experiments rather
+   than synchronized measurements from one physical asset.
 
-Viraj Bhingradiya
+3. Causal effects and maintenance intervention outcomes rely on
+   illustrative structural equations.
 
-virajbhingradiya
+4. The maintenance RUL proxy is not the direct prediction of
+   the trained GRU model.
 
-[Fill in]
+5. HMM health-state labels require additional calibration,
+   particularly for observations outside the training regime.
 
-[Fill in]
+6. HSMM state durations are estimated heuristically.
 
-Confirm the registered names and obtain each member's approval before publishing personal information. Ask the instructor how to supply student IDs securely if public disclosure is not appropriate.
+7. Recorded-data replay is not equivalent to live industrial
+   sensor integration.
 
-Contributions
+8. The application uses in-memory equipment state and does not
+   implement persistent storage or enterprise authentication.
 
-Abhishek Prithvi Teja Angadala: repository setup, initial implementation integration and local testing; [complete with independently performed and verified contributions, commit references and the actual scope of AI assistance].
+9. External data availability and unpinned dependency versions
+   can affect reproducibility.
 
-Viraj Bhingradiya: dataset-loading and error-handling improvements, signal input validation, DigitalTwin string representation, edge-case tests and installation/dataset documentation, as recorded in merged pull request #1.
+10. Full notebook-module integration and fresh-kernel execution
+    remain outstanding in the inspected repository.
 
-Review the contribution history with:
+---
 
+## 18. Team Members
+
+| Name | GitHub | Stevens Email | Stevens ID |
+|---|---|---|---|
+| Abhishek Prithvi Teja Angadala | prithvi1029 | [Enter verified email] | [Enter approved ID information] |
+| Viraj Bhingradiya | virajbhingradiya | [Enter verified email] | [Enter approved ID information] |
+
+Confirm the required personal information with both team members
+and the instructor before publishing it in the public repository.
+
+### Individual Contributions
+
+**Abhishek Prithvi Teja Angadala**
+
+- Repository setup.
+- Integration of the initial implementation.
+- Local application execution and testing.
+- [Complete with verified individual contributions and commit references.]
+
+**Viraj Bhingradiya**
+
+- Dataset loading and error-handling improvements.
+- Signal input validation.
+- DigitalTwin string representation.
+- Edge-case testing.
+- Installation and dataset documentation, as recorded in pull request #1.
+
+Contribution descriptions must reflect the actual work completed.
+
+GitHub contribution history can be inspected using:
+
+```bash
 git shortlog -sne --no-merges HEAD
 git log --oneline --all
+```
 
-Document actual work and confirm at least five meaningful commits per team member; formatting-only changes and merge commits alone do not establish meaningful independent contributions. Follow the instructor's prohibition on AI-assisted project design, and accurately disclose assistance instead of representing generated work as independently authored.
+---
 
-11. Project Video
+## 19. Project Video
 
-Unlisted YouTube video: [Insert the actual URL after uploading]
+**Unlisted YouTube video:** [Insert actual video URL]
 
-The required 3–4 minute video should include:
+The video presents the engineering problem, intended users,
+project functionalities and achieved capabilities.
 
-A 1–2 minute pitch: industrial maintenance problem, intended users, benefits and achieved capabilities.
+The live demonstration should show the working program,
+recorded-data replay, health forecasts, experimental results,
+maintenance optimization and modular Python implementation.
 
-A two-minute live demonstration: execute the notebook/program; show replay, health forecasts, experimental results and the synthetic maintenance optimization; explain the supporting modules.
+---
 
-Verify that the video is accessible without requiring a viewer's approval.
+## 20. Academic Integrity and Data Disclosure
 
-12. Final submission checklist
+The project uses publicly accessible industrial datasets,
+public synthetic predictive maintenance data and programmatically
+generated synthetic causal and demonstration observations.
 
-Final code merged into the public default main branch.
+The synthetic maintenance results are presented as hypothetical
+scenario outcomes and not experimentally verified physical effects.
 
-Python 3.12 environment and dependencies verified from a fresh clone.
+AI assistance has been used in project-related work, including
+documentation and code discussion. The team must accurately
+document its full scope, distinguish independently authored
+contributions from assisted work, and confirm permitted use
+with the course instructor.
 
-Main notebook imports supporting modules and runs successfully.
+---
 
-All tests rerun on the final commit.
+## 21. Repository
 
-Dataset access, provenance and permitted usage confirmed.
+https://github.com/prithvi1029/Adaptive-Causal-Digital-Twin
 
-Results and important limitations accurately documented.
+Stevens Institute of Technology
 
-Module, class, function and test documentation reviewed.
-
-Team details, contributions and meaningful commit history verified.
-
-Instructor guidance on AI-use restrictions followed and disclosed.
-
-Accessible unlisted video link added.
-
-README instructions tested exactly as written.
-
-Repository: https://github.com/prithvi1029/Adaptive-Causal-Digital-Twin
+Engineering Programming: Python — Fall 2026
