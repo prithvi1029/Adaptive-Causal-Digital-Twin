@@ -1117,7 +1117,7 @@ git log --oneline --all
 
 ## 19. Project Video
 
-**Unlisted YouTube video:** [Insert actual video URL]
+**Unlisted YouTube video:** https://youtu.be/lkTl7lG6W7U
 
 The video presents the engineering problem, intended users,
 project functionalities and achieved capabilities.
