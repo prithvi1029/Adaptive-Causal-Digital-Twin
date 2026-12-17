@@ -5,7 +5,7 @@
 **Course:** Engineering Programming: Python (AAI/CPE/EE 551)  
 **Institution:** Stevens Institute of Technology  
 **Semester:** Fall 2026  
-**Python Version:** 3.12  
+
 
 ---
 
@@ -1074,10 +1074,10 @@ represent an awarded grade.
 
 ## 18. Team Members
 
-| Name | GitHub | Stevens Email | Stevens ID |
+| Name | GitHub | Stevens Email ||
 |---|---|---|---|
-| Abhishek Prithvi Teja Angadala | prithvi1029 | [Enter verified email] | [Enter approved ID information] |
-| Viraj Bhingradiya | virajbhingradiya | [Enter verified email] | [Enter approved ID information] |
+| Abhishek Prithvi Teja Angadala | prithvi1029 | [Enter verified email] |  |
+| Viraj Bhingradiya | virajbhingradiya | [Enter verified email] |  |
 
 Confirm the required personal information with both team members
 and the instructor before publishing it in the public repository.
